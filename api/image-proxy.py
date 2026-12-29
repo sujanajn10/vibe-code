@@ -32,6 +32,7 @@ class handler(BaseHTTPRequestHandler):
             host not in ALLOWED_IMAGE_HOSTS
             and not host.endswith(".scdn.co")
             and not host.endswith(".spotifycdn.com")
+            and not host.endswith(".mzstatic.com")
         ):
             self._send_json(400, {"error": "Unsupported image host"})
             return
