@@ -223,6 +223,91 @@ def _parse_embed_fallback_json(page_html: str) -> dict | None:
     return None
 
 
+def _format_mzstatic_url(artwork: dict | None, size: int = 600) -> str:
+    if not isinstance(artwork, dict):
+        return ""
+    dct = artwork.get("dictionary") if isinstance(artwork.get("dictionary"), dict) else artwork
+    raw = dct.get("url") or ""
+    if not raw:
+        return ""
+    return (
+        raw.replace("{w}", str(size))
+        .replace("{h}", str(size))
+        .replace("{f}", "jpg")
+        .replace("{c}", "bb")
+    )
+
+
+def fetch_apple_music_playlist(playlist_url: str) -> dict:
+    parsed = urllib.parse.urlparse(playlist_url.strip())
+    if not parsed.hostname or "music.apple.com" not in parsed.hostname or "/playlist/" not in parsed.path:
+        raise ValueError("Invalid Apple Music playlist link. Paste a URL like https://music.apple.com/us/playlist/...")
+
+    raw_bytes, _ = fetch_url(playlist_url.strip())
+    page_html = raw_bytes.decode("utf-8", errors="replace")
+
+    m = re.search(
+        r'<script[^>]+id=["\']serialized-server-data["\'][^>]*>(.*?)</script>',
+        page_html,
+        re.DOTALL,
+    )
+    if not m:
+        raise RuntimeError("Could not extract playlist data from this Apple Music link.")
+
+    payload = json.loads(html.unescape(m.group(1)))
+    data_list = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(data_list, list) or not data_list:
+        raise RuntimeError("Unexpected Apple Music playlist format.")
+
+    sections = (data_list[0].get("data") or {}).get("sections") or []
+    title = "Apple Music Playlist"
+    subtitle = ""
+    tracks = []
+
+    for sec in sections:
+        kind = sec.get("itemKind")
+        items = sec.get("items") or []
+        if kind == "containerDetailHeaderLockup" and items:
+            title = items[0].get("title") or title
+            subtitle = items[0].get("subtitle") or ""
+        elif kind == "trackLockup":
+            for idx, item in enumerate(items):
+                if not isinstance(item, dict):
+                    continue
+                t_name = item.get("title") or f"Track {idx + 1}"
+                sub_links = item.get("subtitleLinks") or []
+                artist = ", ".join(
+                    s.get("title", "") for s in sub_links if isinstance(s, dict) and s.get("title")
+                ) or (item.get("artistName") or "")
+                cover = _format_mzstatic_url(item.get("artwork"))
+                tracks.append(
+                    {
+                        "id": item.get("id") or f"am-track-{idx}",
+                        "title": t_name,
+                        "artist": artist,
+                        "coverUrl": cover,
+                        "durationMs": item.get("duration") or 0,
+                    }
+                )
+
+    if not tracks:
+        raise RuntimeError("No tracks found in this Apple Music playlist.")
+
+    return {
+        "title": title,
+        "subtitle": subtitle,
+        "tracks": tracks,
+        "playlistId": parsed.path.rstrip("/").split("/")[-1],
+    }
+
+
+def fetch_playlist(playlist_url: str) -> dict:
+    trimmed = playlist_url.strip()
+    if "music.apple.com" in trimmed:
+        return fetch_apple_music_playlist(trimmed)
+    return fetch_spotify_playlist(trimmed)
+
+
 def fetch_spotify_playlist(playlist_url: str) -> dict:
     playlist_id = extract_playlist_id(playlist_url)
     if not playlist_id:
@@ -293,14 +378,14 @@ class AppHandler(BaseHTTPRequestHandler):
         if parsed.path == "/api/playlist":
             raw_url = (query.get("url") or [""])[0]
             try:
-                result = fetch_spotify_playlist(raw_url)
+                result = fetch_playlist(raw_url)
                 self._send_json(200, result)
             except ValueError as exc:
                 self._send_json(400, {"error": str(exc)})
             except urllib.error.HTTPError as exc:
                 self._send_json(
                     502,
-                    {"error": f"Spotify returned HTTP {exc.code}. Check that the playlist is public."},
+                    {"error": f"Playlist provider returned HTTP {exc.code}. Check that the playlist is public."},
                 )
             except Exception as exc:
                 self._send_json(500, {"error": str(exc)})
@@ -309,10 +394,12 @@ class AppHandler(BaseHTTPRequestHandler):
         if parsed.path == "/api/image-proxy":
             img_url = (query.get("url") or [""])[0]
             parsed_img = urllib.parse.urlparse(img_url)
+            host = parsed_img.hostname or ""
             if parsed_img.scheme not in ("http", "https") or (
-                parsed_img.hostname not in ALLOWED_IMAGE_HOSTS
-                and not (parsed_img.hostname or "").endswith(".scdn.co")
-                and not (parsed_img.hostname or "").endswith(".spotifycdn.com")
+                host not in ALLOWED_IMAGE_HOSTS
+                and not host.endswith(".scdn.co")
+                and not host.endswith(".spotifycdn.com")
+                and not host.endswith(".mzstatic.com")
             ):
                 self._send_json(400, {"error": "Unsupported image host"})
                 return
