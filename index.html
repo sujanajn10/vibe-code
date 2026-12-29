@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Music Taste — Collage Maker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Fredoka:wght@600;700&family=Barlow+Condensed:wght@500;600&family=Pixelify+Sans:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar: Playlist & Customization -->
+    <aside class="sidebar">
+      <header class="brand">
+        <div class="brand-badge">♫</div>
+        <div>
+          <h1>My Music Taste</h1>
+          <p>Pick your favorite songs &amp; download your poster</p>
+        </div>
+      </header>
+
+      <!-- Theme Switcher -->
+      <div class="theme-switcher" role="tablist" aria-label="Poster Theme">
+        <button id="themeCollageBtn" class="theme-tab active" type="button" data-theme="collage">
+          9-Grid Collage
+        </button>
+        <button id="themeRetroBtn" class="theme-tab" type="button" data-theme="retro">
+          Retro iPod (5)
+        </button>
+      </div>
+
+      <!-- Step 1: Spotify Link -->
+      <section class="panel">
+        <label class="panel-label" for="playlistUrl">1. Paste Spotify Playlist Link</label>
+        <div class="input-row">
+          <input
+            id="playlistUrl"
+            type="url"
+            placeholder="https://open.spotify.com/playlist/..."
+            autocomplete="off"
+          />
+          <button id="loadBtn" class="btn btn-primary" type="button">Load</button>
+        </div>
+        <div class="helper-row">
+          <button id="demoBtn" class="btn-link" type="button">Try sample playlist</button>
+          <span id="statusMsg" class="status-msg" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <!-- Step 2: Song Picker -->
+      <section class="panel songs-panel">
+        <div class="panel-header">
+          <span class="panel-label">2. Select <span id="maxSlotsLabel">9</span> Favorite Songs (<span id="selectedCount">0</span>/<span id="maxSlotsTotal">9</span>)</span>
+          <button id="clearGridBtn" class="btn-link danger" type="button">Clear all</button>
+        </div>
+
+        <input
+          id="songSearch"
+          class="search-input"
+          type="search"
+          placeholder="Search loaded songs or artists..."
+          disabled
+        />
+
+        <div id="songList" class="song-list">
+          <div class="empty-state">
+            Paste a public Spotify playlist link above (or click <strong>Try sample playlist</strong>) to browse songs.
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: Customize Poster -->
+      <section class="panel">
+        <span class="panel-label">3. Customize Poster</span>
+
+        <div class="field-grid">
+          <label class="field">
+            <span>Title Line 1</span>
+            <input id="titleLine1" type="text" value="My music" maxlength="24" />
+          </label>
+          <label class="field">
+            <span>Title Line 2</span>
+            <input id="titleLine2" type="text" value="taste" maxlength="24" />
+          </label>
+        </div>
+
+        <div id="collageControls">
+          <div class="stickers-group">
+            <label class="field">
+              <span>Top-Right Note (optional)</span>
+              <input
+                id="noteTopRight"
+                type="text"
+                value=""
+                placeholder="Type a top-right note (optional)"
+              />
+            </label>
+            <label class="field">
+              <span>Middle Note (optional)</span>
+              <input
+                id="noteMiddle"
+                type="text"
+                value=""
+                placeholder="Type a middle note (optional)"
+              />
+            </label>
+            <label class="field">
+              <span>Bottom-Left Note (optional)</span>
+              <input
+                id="noteBottomLeft"
+                type="text"
+                value=""
+                placeholder="Type a bottom-left note (optional)"
+              />
+            </label>
+          </div>
+
+          <div class="toggles-row">
+            <label class="chip-toggle">
+              <input id="toggleSongNames" type="checkbox" checked />
+              <span>Song Names</span>
+            </label>
+            <label class="chip-toggle">
+              <input id="toggleSnoopy" type="checkbox" checked />
+              <span>Character</span>
+            </label>
+            <label class="chip-toggle">
+              <input id="toggleStars" type="checkbox" checked />
+              <span>Stars</span>
+            </label>
+            <label class="chip-toggle">
+              <input id="toggleEarphones" type="checkbox" checked />
+              <span>Earphones</span>
+            </label>
+            <label class="chip-toggle">
+              <input id="toggleDots" type="checkbox" checked />
+              <span>Dots</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <span>Character Image (PNG/JPG, optional)</span>
+            <input id="characterUpload" type="file" accept="image/*" />
+          </div>
+
+          <div class="color-row">
+            <span>Background:</span>
+            <button class="swatch active" data-color="#8CA7E2" style="background:#8CA7E2" title="Periwinkle Blue"></button>
+            <button class="swatch" data-color="#B8A9E8" style="background:#B8A9E8" title="Soft Lavender"></button>
+            <button class="swatch" data-color="#9AC4B5" style="background:#9AC4B5" title="Sage Mint"></button>
+            <button class="swatch" data-color="#E7B3A3" style="background:#E7B3A3" title="Warm Peach"></button>
+            <button class="swatch" data-color="#E5D7B8" style="background:#E5D7B8" title="Cream Paper"></button>
+            <input id="customBgColor" type="color" value="#8CA7E2" title="Custom color" />
+          </div>
+        </div>
+
+        <div id="retroControls" style="display: none;">
+          <label class="field">
+            <span>Subtitle Oval (optional)</span>
+            <input
+              id="retroSubtitle"
+              type="text"
+              value=""
+              placeholder="Type a subtitle (optional)"
+            />
+          </label>
+
+          <div class="toggles-row">
+            <label class="chip-toggle">
+              <input id="toggleRetroSwirls" type="checkbox" checked />
+              <span>Pixel Swirls</span>
+            </label>
+            <label class="chip-toggle">
+              <input id="toggleRetroCord" type="checkbox" checked />
+              <span>Heart Cord</span>
+            </label>
+            <label class="chip-toggle">
+              <input id="toggleRetroButtons" type="checkbox" checked />
+              <span>Star Buttons</span>
+            </label>
+          </div>
+
+          <div class="color-row">
+            <span>iPod Color:</span>
+            <button class="retro-swatch active" data-color="#F5C7DB" style="background:#F5C7DB" title="Bubblegum Pink"></button>
+            <button class="retro-swatch" data-color="#C8DCF8" style="background:#C8DCF8" title="Baby Blue"></button>
+            <button class="retro-swatch" data-color="#D7C8F5" style="background:#D7C8F5" title="Lilac"></button>
+            <button class="retro-swatch" data-color="#C5E6D3" style="background:#C5E6D3" title="Mint"></button>
+            <button class="retro-swatch" data-color="#F6E5B8" style="background:#F6E5B8" title="Butter Yellow"></button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="credit-note">
+        Template inspired by Pinterest — credit to the respective owner.
+      </footer>
+    </aside>
+
+    <!-- Right Stage: Live Collage Preview & Download -->
+    <main class="stage">
+      <div class="stage-toolbar">
+        <div class="stage-hint">
+          Tip: Drag tiles to reorder, or click a tile to remove it.
+        </div>
+        <button id="downloadBtn" class="btn btn-download" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Download Image
+        </button>
+      </div>
+
+      <div class="poster-frame">
+        <div id="posterCanvasPreview" class="poster" style="--poster-bg: #8CA7E2;">
+          <!-- Subtle paper texture overlay -->
+          <div class="paper-grain" aria-hidden="true"></div>
+
+          <!-- Scattered dark brown dots -->
+          <div class="deco-dots" id="decoDots" aria-hidden="true">
+            <span class="dot dot-1"></span>
+            <span class="dot dot-2"></span>
+            <span class="dot dot-3"></span>
+            <span class="dot dot-4"></span>
+          </div>
+
+          <!-- Top-right sticker note -->
+          <div id="stickerTopRight" class="sticker-note sticker-top-right hidden"></div>
+
+          <!-- Title -->
+          <div class="poster-title" id="posterTitle">
+            <span id="previewTitle1">My music</span>
+            <span id="previewTitle2">taste</span>
+          </div>
+
+          <!-- Custom character / sticker image (top-right of grid) -->
+          <div id="decoSnoopy" class="deco-snoopy" aria-hidden="true">
+            <img id="decoSnoopyImg" src="cat.png" alt="Rock Star Cat" style="display: block;" />
+          </div>
+
+          <!-- Pastel yellow stars -->
+          <div id="decoStars" class="deco-stars" aria-hidden="true">
+            <svg class="star star-left" viewBox="0 0 100 100">
+              <polygon points="50,4 63,35 97,38 71,60 79,93 50,75 21,93 29,60 3,38 37,35" fill="#F6ED9A" />
+            </svg>
+            <svg class="star star-right" viewBox="0 0 100 100">
+              <polygon points="50,4 63,35 97,38 71,60 79,93 50,75 21,93 29,60 3,38 37,35" fill="#F6ED9A" />
+            </svg>
+          </div>
+
+          <!-- 3x3 Album Grid -->
+          <div id="collageGrid" class="collage-grid">
+            <!-- 9 slots rendered by JS -->
+          </div>
+
+          <!-- Middle sticker note -->
+          <div id="stickerMiddle" class="sticker-note sticker-middle hidden"></div>
+
+          <!-- Bottom-left sticker note -->
+          <div id="stickerBottomLeft" class="sticker-note sticker-bottom-left hidden"></div>
+
+          <!-- Wired white earphones -->
+          <div id="decoEarphones" class="deco-earphones" aria-hidden="true">
+            <svg viewBox="0 0 180 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Cords -->
+              <path d="M56 168 C88 186, 128 212, 175 244" stroke="#E9ECF2" stroke-width="4.2" stroke-linecap="round"/>
+              <path d="M148 112 C142 155, 138 195, 150 228 C156 244, 165 252, 178 258" stroke="#E9ECF2" stroke-width="4.2" stroke-linecap="round"/>
+              <path d="M146 218 C115 215, 78 232, 68 260" stroke="#F4F6FA" stroke-width="4.2" stroke-linecap="round"/>
+
+              <!-- Left-pointing earbud -->
+              <g transform="translate(26, 140) rotate(-32)">
+                <rect x="18" y="18" width="9" height="24" rx="4" fill="#F5F7FA" stroke="#D1D6E0" stroke-width="1"/>
+                <ellipse cx="18" cy="14" rx="14" ry="11" fill="#FFFFFF" stroke="#D1D6E0" stroke-width="1.2"/>
+                <ellipse cx="10" cy="13" rx="4.5" ry="6.5" fill="#707582"/>
+              </g>
+
+              <!-- Right-side earbud -->
+              <g transform="translate(132, 74) rotate(12)">
+                <rect x="14" y="20" width="9" height="24" rx="4" fill="#F5F7FA" stroke="#D1D6E0" stroke-width="1"/>
+                <ellipse cx="18" cy="14" rx="13" ry="11" fill="#FFFFFF" stroke="#D1D6E0" stroke-width="1.2"/>
+                <ellipse cx="13" cy="14" rx="4" ry="6" fill="#707582"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Retro iPod 5-Song Theme Preview -->
+        <div id="retroPosterPreview" class="retro-poster" style="display: none; --ipod-color: #F5C7DB;">
+          <div class="retro-grid-bg" aria-hidden="true"></div>
+
+          <!-- Top-right pixel swirls -->
+          <div id="retroSwirls" class="retro-swirls" aria-hidden="true">
+            <svg viewBox="0 0 260 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 10 H44 V32 H66 V14 H88 V46 H56 V66 H34 V44 H18 Z" fill="#DCEBFF" stroke="#2D3340" stroke-width="2.2"/>
+              <path d="M110 8 H164 V26 H142 V54 H176 V34 H202 V72 H152 V92 H120 V56 H110 Z" fill="#DCEBFF" stroke="#2D3340" stroke-width="2.2"/>
+              <path d="M196 92 H234 V124 H206 V140 H176 V112 H196 Z" fill="#DCEBFF" stroke="#2D3340" stroke-width="2.2"/>
+              <rect x="82" y="72" width="18" height="18" fill="#DCEBFF" stroke="#2D3340" stroke-width="2"/>
+              <rect x="228" y="18" width="16" height="16" fill="#DCEBFF" stroke="#2D3340" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <!-- Pixel Title -->
+          <div class="retro-title">
+            <span id="retroTitle1">My</span>
+            <span id="retroTitle2">playlist</span>
+          </div>
+
+          <!-- Subtitle Oval -->
+          <div id="retroSubtitlePill" class="retro-subtitle-pill hidden"></div>
+
+          <!-- 5 Stacked Song Cards -->
+          <div id="retroCardsList" class="retro-cards-list">
+            <!-- 5 cards rendered by JS -->
+          </div>
+
+          <!-- Tilted iPod -->
+          <div class="retro-ipod" aria-hidden="true">
+            <div class="ipod-screen">
+              <div class="ipod-screen-art">★ 5</div>
+            </div>
+            <div class="ipod-wheel">
+              <span class="ipod-hearts">♥♥</span>
+              <span class="ipod-prev">|◀◀</span>
+              <span class="ipod-next">▶▶|</span>
+              <div class="ipod-center-btn"></div>
+            </div>
+          </div>
+
+          <!-- Heart-shaped white earphone cord -->
+          <div id="retroHeartCord" class="retro-heart-cord" aria-hidden="true">
+            <svg viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M74 220 C84 154, 72 86, 118 72 C156 60, 178 102, 168 134 C160 158, 138 148, 146 116 C158 70, 214 54, 244 88 C278 128, 224 190, 186 220"
+                stroke="#F5F7FA"
+                stroke-width="6.5"
+                stroke-linecap="round"
+                filter="drop-shadow(0 3px 4px rgba(0,0,0,0.16))"
+              />
+            </svg>
+          </div>
+
+          <!-- Cute star buttons -->
+          <div id="retroStarButtons" class="retro-star-buttons" aria-hidden="true">
+            <svg class="star-btn star-btn-yellow" viewBox="0 0 100 100">
+              <polygon points="50,6 63,34 95,38 71,60 77,92 50,76 23,92 29,60 5,38 37,34" fill="#F8E99A" stroke="#DFC96B" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="44" cy="48" r="3" fill="#B79E40"/>
+              <circle cx="56" cy="48" r="3" fill="#B79E40"/>
+              <circle cx="44" cy="59" r="3" fill="#B79E40"/>
+              <circle cx="56" cy="59" r="3" fill="#B79E40"/>
+            </svg>
+            <svg class="star-btn star-btn-pink" viewBox="0 0 100 100">
+              <polygon points="50,6 63,34 95,38 71,60 77,92 50,76 23,92 29,60 5,38 37,34" fill="#F7BBD2" stroke="#DE96B2" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="44" cy="48" r="3" fill="#B16984"/>
+              <circle cx="56" cy="48" r="3" fill="#B16984"/>
+              <circle cx="44" cy="59" r="3" fill="#B16984"/>
+              <circle cx="56" cy="59" r="3" fill="#B16984"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
