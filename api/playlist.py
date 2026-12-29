@@ -9,7 +9,7 @@ ROOT_DIR = str(Path(__file__).resolve().parent.parent)
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from server import fetch_spotify_playlist
+from server import fetch_playlist
 
 
 class handler(BaseHTTPRequestHandler):
@@ -28,14 +28,14 @@ class handler(BaseHTTPRequestHandler):
         raw_url = (query.get("url") or [""])[0]
 
         try:
-            result = fetch_spotify_playlist(raw_url)
+            result = fetch_playlist(raw_url)
             self._send_json(200, result)
         except ValueError as exc:
             self._send_json(400, {"error": str(exc)})
         except urllib.error.HTTPError as exc:
             self._send_json(
                 502,
-                {"error": f"Spotify returned HTTP {exc.code}. Check that the playlist is public."},
+                {"error": f"Playlist provider returned HTTP {exc.code}. Check that the playlist is public."},
             )
         except Exception as exc:
             self._send_json(500, {"error": str(exc)})
